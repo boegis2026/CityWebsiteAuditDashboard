@@ -23,9 +23,9 @@
 }
 <dl class="metrics">
     <div><dt>Successful scanned steps</dt><dd>@run.SuccessfulSteps</dd></div>
-    <div><dt>Violation occurrences</dt><dd>@ReportDisplay.Number(run.Violations)</dd></div>
-    <div><dt>Needs manual review</dt><dd>@ReportDisplay.Number(run.Review)</dd></div>
-    <div><dt>Violation element occurrences</dt><dd>@ReportDisplay.Number(run.Elements)</dd></div>
+    <div><dt>Accessibility Rule Violations</dt><dd>@ReportDisplay.Number(run.Violations)</dd></div>
+    <div><dt>Requires Manual Review</dt><dd>@ReportDisplay.Number(run.Review)</dd></div>
+    <div><dt>Affected Element Instances</dt><dd>@ReportDisplay.Number(run.Elements)</dd></div>
 </dl>
 <p>Findings are rule occurrences per step. An element can appear under multiple rules or steps, so element counts are not unique elements.</p>
 <section class="panel" aria-labelledby="steps-title">
