@@ -134,10 +134,11 @@ public sealed class ReportStore(IConfiguration configuration)
         page.AuditNotes = (await Read("SELECT AuditNotes FROM dbo.AuthenticatedAuditRuns WHERE Id = @id;",
             page.Filter, r => Optional(r, 0), ct, id)).SingleOrDefault();
         page.Steps = await Read("""
-            SELECT StepNumber, StepName, ScannedAt, ScanSucceeded, ViolationRuleCount, NeedsReviewRuleCount, AffectedElementCount
+            SELECT StepNumber, StepName, ScannedAt, ScanSucceeded, ViolationRuleCount, NeedsReviewRuleCount, AffectedElementCount, [Url]
             FROM dbo.AuthenticatedAuditSteps WHERE AuthenticatedAuditRunId = @id ORDER BY StepNumber;
             """, page.Filter, r => new StepRow(r.GetInt32(0), Text(r, 1), r.GetDateTime(2), r.GetBoolean(3),
-                r.GetInt32(4), r.GetInt32(5), r.GetInt32(6)), ct, id);
+                r.GetInt32(4), r.GetInt32(5), r.GetInt32(6))
+                { ScannedUrl = ReportDisplay.ScannedAddress(Optional(r, 7)) }, ct, id);
         page.Total = (await Read("""
             SELECT COUNT_BIG(*) FROM dbo.AuthenticatedAuditFindings f
             JOIN dbo.AuthenticatedAuditSteps s ON s.Id = f.AuthenticatedAuditStepId

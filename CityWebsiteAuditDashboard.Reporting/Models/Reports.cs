@@ -9,6 +9,17 @@ public static class ReportDisplay
     public static DateOnly Today => DateOnly.FromDateTime(TimeZoneInfo.ConvertTimeFromUtc(DateTime.UtcNow, Zone));
     public static string Time(DateTime value) => TimeZoneInfo.ConvertTimeFromUtc(
         DateTime.SpecifyKind(value, DateTimeKind.Utc), Zone).ToString("MMM d, yyyy h:mm tt", CultureInfo.InvariantCulture);
+    // Public reports omit credentials, query parameters and fragments.
+    public static string? ScannedAddress(string? value)
+    {
+        if (!Uri.TryCreate(value, UriKind.Absolute, out var uri) ||
+            (uri.Scheme != Uri.UriSchemeHttp && uri.Scheme != Uri.UriSchemeHttps) ||
+            !string.IsNullOrEmpty(uri.UserInfo) || string.IsNullOrEmpty(uri.Host))
+            return null;
+
+        return uri.GetLeftPart(UriPartial.Path);
+    }
+
     public static string Number(long value) => value.ToString("N0", CultureInfo.GetCultureInfo("en-US"));
     public static string Status(string value) => value switch
     {
@@ -76,7 +87,10 @@ public sealed record FindingRow(int Id, int Step, string StepName, string Rule, 
 }
 public sealed record ElementRow(int FindingId, string Target, string? Html, string? FailureSummary, string? Guidance);
 public sealed record StepRow(int Number, string Name, DateTime Scanned, bool Succeeded,
-    int Violations, int Review, int Elements);
+    int Violations, int Review, int Elements)
+{
+    public string? ScannedUrl { get; init; }
+}
 public sealed record RemediationRow(int Id, string Application, string Rule, string Help,
     string Impact, string Status, string? Assignee, DateTime Updated, int RunId,
     string? Retest, DateTime? Retested, string? Notes, string? HelpUrl);

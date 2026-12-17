@@ -52,7 +52,12 @@
                     @foreach (var step in Model.Steps)
                     {
                         <tr>
-                            <th scope="row">@step.Number. @step.Name</th>
+                            <th scope="row">
+                                @step.Number. @step.Name
+                                <div style="font-weight: normal; overflow-wrap: anywhere; white-space: normal;">
+                                    @(step.ScannedUrl ?? "URL unavailable")
+                                </div>
+                            </th>
                             <td>@ReportDisplay.Time(step.Scanned)</td>
                             <td>@(step.Succeeded ? "Succeeded" : "Failed — results unavailable")</td>
                             <td>@(step.Succeeded ? ReportDisplay.Number(step.Violations) : "Not available")</td>
