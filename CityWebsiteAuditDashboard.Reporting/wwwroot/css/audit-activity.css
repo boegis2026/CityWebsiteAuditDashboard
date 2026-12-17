@@ -1,0 +1,81 @@
+.boe-activity {
+    display: flex;
+    align-items: center;
+    justify-content: space-evenly;
+    flex-wrap: wrap;
+    gap: 1.5rem;
+    margin: 1.25rem 0;
+}
+.boe-ring {
+    position: relative;
+    width: min(100%, 19rem);
+    color: #153447;
+}
+.boe-ring svg {
+    display: block;
+    width: 100%;
+    height: auto;
+}
+.boe-ring circle:hover {
+    stroke-width: 39;
+}
+.boe-center {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-content: center;
+    text-align: center;
+    pointer-events: none;
+    font-size: .875rem;
+}
+.boe-center strong {
+    font-size: clamp(1.5rem, 7vw, 2.8rem);
+    line-height: 1.2;
+}
+.boe-legend {
+    flex: 1 1 21rem;
+    min-width: 0;
+    max-width: 26rem;
+    overflow-x: auto;
+}
+.boe-legend table {
+    width: 100%;
+    min-width: 0;
+    border-collapse: collapse;
+    font-variant-numeric: tabular-nums;
+}
+.boe-legend th,
+.boe-legend td {
+    text-align: right;
+    padding: .65rem .35rem;
+    border: 0;
+    border-bottom: 1px solid #dce5eb;
+    background: transparent;
+    color: #153447;
+    font-size: .94rem;
+}
+.boe-legend th:first-child {
+    text-align: left;
+}
+.boe-legend tbody th {
+    font-weight: 400;
+}
+.boe-legend tbody svg {
+    margin-right: .35rem;
+    vertical-align: middle;
+}
+.boe-legend thead th {
+    color: #475f70;
+    font-size: .8rem;
+    text-transform: uppercase;
+    letter-spacing: .04em;
+}
+.boe-legend tfoot td,
+.boe-legend tbody td:first-of-type {
+    font-weight: 700;
+}
+@media print {
+    .boe-legend {
+        overflow: visible;
+    }
+}

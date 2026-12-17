@@ -37,11 +37,82 @@
         </section>
     </div>
     <section class="panel" aria-labelledby="activity-title">
+        <link rel="stylesheet" href="~/css/audit-activity.css" asp-append-version="true" />
         <h2 id="activity-title">Audit activity</h2>
-        <p>Completed runs grouped by start month in Los Angeles time. Only months with completed runs are shown.
-            This measures testing activity, not improvement in accessibility.</p>
-        @{ ViewData["ChartCaption"] = "Completed audit runs by month (year-month)"; }
-        <partial name="_Chart" model="Model.Activity" />
+        <p>Completed runs by start month in Los Angeles time. Only months with completed runs are shown.</p>
+        @{
+            var months = Model.Activity;
+            var total = months.Sum(row => row.Count);
+            var culture = System.Globalization.CultureInfo.InvariantCulture;
+            var palette = new[] { "#24638D", "#85B5D6", "#143C5B", "#4D91BF", "#95B8CE", "#315979",
+                                  "#659DC4", "#19314B", "#B4CDE1", "#44779F", "#7192AE", "#1B507B" };
+            string MonthName(string value) => DateTime.ParseExact(value + "-01", "yyyy-MM-dd", culture).ToString("MMM yyyy", culture);
+            string Coordinate(double value) => value.ToString("0.########", culture);
+            double offset = 0;
+        }
+        @if (total == 0)
+        {
+            <p>No completed audits in this date range.</p>
+        }
+        else
+        {
+            <div class="boe-activity">
+                <div class="boe-ring" aria-hidden="true">
+                    <svg viewBox="0 0 290 290" focusable="false">
+                        <g transform="rotate(-90 145 145)">
+                            @for (var i = 0; i < months.Count; i++)
+                            {
+                                var row = months[i];
+                                var share = 100d * row.Count / total;
+                                var length = share - (months.Count == 1 ? 0 : Math.Min(0.55, share * 0.15));
+                                <circle cx="145" cy="145" r="112" fill="none" stroke="@palette[i % palette.Length]"
+                                        stroke-width="34" pathLength="100"
+                                        stroke-dasharray="@Coordinate(length) @Coordinate(100 - length)"
+                                        stroke-dashoffset="@Coordinate(-offset)">
+                                    <title>@MonthName(row.Label) · @ReportDisplay.Number(row.Count) runs</title>
+                                </circle>
+                                offset += share;
+                            }
+                        </g>
+                    </svg>
+                    <div class="boe-center">
+                        <strong>@ReportDisplay.Number(total)</strong>
+                        <span>Completed runs</span>
+                    </div>
+                </div>
+                <div class="boe-legend">
+                    <table aria-label="Completed audits by month">
+                        <thead><tr><th scope="col">Month</th><th scope="col">Runs</th><th scope="col">Share</th></tr></thead>
+                        <tbody>
+                            @for (var i = 0; i < months.Count; i++)
+                            {
+                                var row = months[i];
+                                <tr>
+                                    <th scope="row">
+                                        <svg width="13" height="13" aria-hidden="true" focusable="false">
+                                            <rect width="13" height="13" rx="3" fill="@palette[i % palette.Length]" />
+                                        </svg>
+                                        @MonthName(row.Label)
+                                    </th>
+                                    <td>@ReportDisplay.Number(row.Count)</td>
+                                    <td>@((100m * row.Count / total).ToString("0.0", culture))%</td>
+                                </tr>
+                            }
+                        </tbody>
+                        <tfoot><tr><th scope="row">Total</th><td>@ReportDisplay.Number(total)</td><td>100%</td></tr></tfoot>
+                    </table>
+                </div>
+            </div>
+            <details>
+                <summary>View graph data</summary>
+                <ul>
+                    @foreach (var row in months)
+                    {
+                        <li>@row.Label — @ReportDisplay.Number(row.Count) completed runs</li>
+                    }
+                </ul>
+            </details>
+        }
     </section>
     <section class="panel" aria-labelledby="recent-title">
         <h2 id="recent-title">Latest completed audits</h2>
